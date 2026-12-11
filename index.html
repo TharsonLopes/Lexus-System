@@ -1049,7 +1049,7 @@ function restaurarVistaPedidos(v){
 }
 function rPedidos(){
   console.log("Render: rPedidos");
-  const lista=D.pedidos.filter(p=>!p.deleted_at&&!isFastMalhas(p.fid));
+  const lista=D.pedidos.filter(p=>!p.deleted_at&&!isProcesso(p));
   const el=document.getElementById('content');if(!el)return;
   el.innerHTML=`
   <div class="sb2" style="margin-bottom:16px">
@@ -1258,6 +1258,9 @@ function isFastMalhas(fid){
   const f=gF(fid);
   return (f.nome||'').toLowerCase().includes('fast malhas');
 }
+function isProcesso(p){
+  return !!p&&(p.tipo==='processo'||isFastMalhas(p.fid));
+}
 
 async function setStatus(id,status){
   const p=D.pedidos.find(x=>x.id===id);if(!p)return;
@@ -1266,7 +1269,7 @@ async function setStatus(id,status){
   if(!ok){alert('Erro ao salvar status. Verifique sua conexão.');return;}
   fM();
   await sbLoad();
-  const isProc=isFastMalhas(p.fid);
+  const isProc=isProcesso(p);
   if(isProc)rProcessos();else rPedidos();
   updBadge();rDash();
 }
@@ -2655,7 +2658,7 @@ function rProcessos(){
   var _fmA=planilhaFastMalhasAno();
   var _mnLabel=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][new Date().getMonth()];
   var _fmM=planilhaFastMalhasMes(_mnLabel);
-  var _nProc=D.pedidos.filter(function(p){return isFastMalhas(p.fid);}).length;
+  var _nProc=D.pedidos.filter(function(p){return !p.deleted_at&&isProcesso(p);}).length;
   var el=document.getElementById('content');if(!el)return;
 
   // ── KPI Cards ──
@@ -2710,7 +2713,7 @@ function rProcessos(){
 }
 function verOuImportarProc(np){
   // Check if this process is in D.pedidos
-  const ped=D.pedidos.find(function(p){return isFastMalhas(p.fid)&&(p.obs||'').includes('Nº '+np);});
+  const ped=D.pedidos.find(function(p){return isProcesso(p)&&(p.obs||'').includes('Nº '+np);});
   if(ped){
     verPed(ped.id);
   }else{
@@ -2775,7 +2778,7 @@ function filtProc(){
   try{sessionStorage.setItem('lexus_proc_view',JSON.stringify(window.PROC_VIEW_STATE));}catch(e){}
   const sLbl={'em_producao':'Em Produção','aguardando':'Aguardando','faturado':'Faturado','pago':'Pago ao fornecedor','entregue':'Entregue','cancelado':'Cancelado'};
   const sCls={'em_producao':'st-em_producao','aguardando':'st-aguardando','faturado':'st-faturado','pago':'st-faturado','entregue':'st-entregue','cancelado':'st-cancelado'};
-  const lista=D.pedidos.filter(p=>!p.deleted_at&&isFastMalhas(p.fid)).filter(p=>{
+  const lista=D.pedidos.filter(p=>!p.deleted_at&&isProcesso(p)).filter(p=>{
     const cNome=(gC(p.cid).nome||'').toLowerCase();
     const m=pedMeta(p);
     return(!q||[m.fornecedor,m.cliente,m.nosso].join(' ').toLowerCase().includes(q)||cNome.includes(q))&&(!st||st==='_faturar'?(p.status==='aguardando'||p.status==='em_producao'):p.status===st);
@@ -3032,7 +3035,7 @@ restoreSession().catch(function(e){console.error('Falha ao restaurar sessão',e)
 
 </script>
 <script src="./crm-planejamento.js?v=2026-08-26-crm-independente-1"></script>
-<script src="./finance-v3.js?v=2026-12-11-financeiro-2027-4"></script>
+<script src="./finance-v3.js?v=2026-12-11-financeiro-2027-5"></script>
 <script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous" onerror="console.warn('Leitor XLSX indisponível')"></script>
 </body>
 </html>
