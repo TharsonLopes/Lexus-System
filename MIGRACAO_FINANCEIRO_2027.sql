@@ -302,3 +302,27 @@ after insert or update or delete on public.recebimentos_movimentos
 for each row execute function public.audit_row();
 
 notify pgrst,'reload schema';
+
+-- Hardening RLS e índices de auditoria
+
+drop policy if exists recebimentos_movimentos_write on public.recebimentos_movimentos;
+drop policy if exists recebimentos_movimentos_insert on public.recebimentos_movimentos;
+drop policy if exists recebimentos_movimentos_update on public.recebimentos_movimentos;
+drop policy if exists recebimentos_movimentos_delete on public.recebimentos_movimentos;
+
+create policy recebimentos_movimentos_insert
+on public.recebimentos_movimentos for insert to authenticated
+with check (private.current_app_role() = any(array['admin','financeiro','vendedor']));
+
+create policy recebimentos_movimentos_update
+on public.recebimentos_movimentos for update to authenticated
+using (private.current_app_role() = any(array['admin','financeiro','vendedor']))
+with check (private.current_app_role() = any(array['admin','financeiro','vendedor']));
+
+create policy recebimentos_movimentos_delete
+on public.recebimentos_movimentos for delete to authenticated
+using (private.current_app_role() = any(array['admin','financeiro']));
+
+create index if not exists recebimentos_movimentos_created_by_idx on public.recebimentos_movimentos(created_by);
+create index if not exists recebimentos_movimentos_updated_by_idx on public.recebimentos_movimentos(updated_by);
+create index if not exists recebimentos_movimentos_estornado_por_idx on public.recebimentos_movimentos(estornado_por);
