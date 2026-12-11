@@ -57,7 +57,7 @@ window.statsAnoVigente=function(ano){
 function card(label,value,color){return'<div class="stat"><div class="sl">'+h(label)+'</div><div class="sv"'+(color?' style="color:'+color+'"':'')+'>'+value+'</div></div>'}
 function rank(rows,key,val,limit){var map={};rows.forEach(function(x){var k=key(x)||'Não identificado';map[k]=(map[k]||0)+val(x)});return Object.keys(map).map(function(k){return[k,map[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,limit||8)}
 function rankHtml(title,data,formatter){return'<div class="card"><div class="ch"><div class="ct">'+h(title)+'</div></div><div class="cb">'+(data.map(function(x,i){return'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--br)"><span>'+(i+1)+'. '+h(x[0])+'</span><strong>'+formatter(x[1])+'</strong></div>'}).join('')||'<div class="empty">Sem dados no período.</div>')+'</div></div>'}
-window.rDash=function(){
+window.rDashFinanceV3=function(){
  var root=document.getElementById('content'),a=FIN.dash.ano,m=FIN.dash.mes;
  var ps=activeOrders().filter(function(p){return period(a,m,p.data)}),fat=activeOrders().filter(function(p){return period(a,m,p.faturado_em)}),com=activeOrders().filter(function(p){return period(a,m,compOf(p))}),mov=activeMoves().filter(function(x){return period(a,m,x.recebido_em)});
  var vendas=ps.reduce(function(s,p){return s+sale(p)},0),faturamento=fat.reduce(function(s,p){return s+sale(p)},0),prev=com.reduce(function(s,p){return s+commission(p)},0),rec=mov.reduce(function(s,x){return s+n(x.valor)},0);
