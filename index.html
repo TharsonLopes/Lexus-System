@@ -2781,7 +2781,7 @@ function filtProc(){
   const lista=D.pedidos.filter(p=>!p.deleted_at&&isProcesso(p)).filter(p=>{
     const cNome=(gC(p.cid).nome||'').toLowerCase();
     const m=pedMeta(p);
-    return(!q||[m.fornecedor,m.cliente,m.nosso].join(' ').toLowerCase().includes(q)||cNome.includes(q))&&(!st||st==='_faturar'?(p.status==='aguardando'||p.status==='em_producao'):p.status===st);
+    return(!q||[m.fornecedor,m.cliente,m.nosso].join(' ').toLowerCase().includes(q)||cNome.includes(q))&&(!st||(st==='_faturar'?(p.status==='aguardando'||p.status==='em_producao'):p.status===st));
   });
   const tb=document.getElementById('proc-tb');if(!tb)return;
   tb.innerHTML=[...lista].sort((a,b)=>(b.data||'').localeCompare(a.data||'')||b.id.localeCompare(a.id)).map(p=>`
@@ -3035,7 +3035,7 @@ restoreSession().catch(function(e){console.error('Falha ao restaurar sessão',e)
 
 </script>
 <script src="./crm-planejamento.js?v=2026-08-26-crm-independente-1"></script>
-<script src="./finance-v3.js?v=2026-12-11-financeiro-2027-5"></script>
+<script src="./finance-v3.js?v=2026-12-11-financeiro-2027-6"></script>
 <script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous" onerror="console.warn('Leitor XLSX indisponível')"></script>
 </body>
 </html>
