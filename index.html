@@ -448,7 +448,7 @@ body{display:flex;flex-direction:column}
     <div class="ns">Financeiro</div>
     <div class="ni" data-pg="despesas" onclick="go('despesas',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Despesas</div>
     <div class="ni" data-pg="comissao" onclick="go('comissao',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Comissionamento</div>
-    <div class="ni" data-pg="recebimentos" onclick="go('recebimentos',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19h16M6 16V8m4 8V5m4 11V9m4 7V3"/></svg>Fechamento</div>
+    <div class="ni" data-pg="recebimentos" onclick="go('recebimentos',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19h16M6 16V8m4 8V5m4 11V9m4 7V3"/></svg>Fluxo de Caixa</div>
     <div class="ns">Sistema</div>
     <div class="ni" data-pg="config" onclick="go('config',this)">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Configurações
@@ -672,12 +672,12 @@ if(false){
 // ═══════════════════════════════════════════════════════
 //  NAVEGAÇÃO
 // ═══════════════════════════════════════════════════════
-const PGT={dash:'Dashboard',pedidos:'Pedidos de Venda',produtos:'Catálogo de Produtos',clientes:'Clientes',crm:'CRM de Clientes',fornecedores:'Representadas',ia:'IA — Pedido por Voz',relatorios:'Relatórios',despesas:'Despesas',comissao:'Comissionamento',recebimentos:'Fechamento',pendencias:'Central de Pendências',config:'Configurações'};
+const PGT={dash:'Dashboard',pedidos:'Pedidos de Venda',produtos:'Catálogo de Produtos',clientes:'Clientes',crm:'CRM de Clientes',fornecedores:'Representadas',ia:'IA — Pedido por Voz',relatorios:'Relatórios',despesas:'Despesas',comissao:'Comissionamento',recebimentos:'Fluxo de Caixa',pendencias:'Central de Pendências',config:'Configurações'};
 
 function abrirMenuMobile(){
   var itens=[
     ['processos','Processos'],['produtos','Produtos'],['clientes','Clientes'],['fornecedores','Representadas'],
-    ['ia','IA por voz'],['relatorios','Análise'],['despesas','Despesas'],['comissao','Comissões'],['recebimentos','Fechamento'],
+    ['ia','IA por voz'],['relatorios','Análise'],['despesas','Despesas'],['comissao','Comissões'],['recebimentos','Fluxo de Caixa'],
     ['pendencias','Pendências'],['config','Configurações']
   ];
   aM('Menu do sistema','<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+itens.map(function(x){return '<button class="btn btn-out" style="min-height:52px;justify-content:flex-start" onclick="fM();go(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>','<button class="btn btn-out" onclick="fM()">Fechar</button>');
@@ -3035,7 +3035,7 @@ restoreSession().catch(function(e){console.error('Falha ao restaurar sessão',e)
 
 </script>
 <script src="./crm-planejamento.js?v=2026-08-26-crm-independente-1"></script>
-<script src="./finance-v3.js?v=2026-12-11-financeiro-2027-6"></script>
+<script src="./finance-v3.js?v=2026-12-11-financeiro-2027-6"></script>\n<script src="./finance-ui-v4.js?v=2026-12-11-despesas-fluxo-1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous" onerror="console.warn('Leitor XLSX indisponível')"></script>
 </body>
 </html>
