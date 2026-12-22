@@ -509,7 +509,7 @@ var PLANILHA={};
 
 
 'use strict';
-const APP_BUILD='2026-11-09-pendencias-comissao-9';
+const APP_BUILD='2026-12-22-virada-2027-1';
 window.LEXUS_PAGE='dash';
 // ═══════════════════════════════════════════════════════
 //  PERSISTÊNCIA
@@ -793,7 +793,7 @@ function rDash(){
     fvM[p.fid]=(fvM[p.fid]||0)+cT(p);
     p.itens.forEach(i=>pvM[i.pid]=(pvM[i.pid]||0)+(parseFloat(i.qty)||0));
   });
-  // A base operacional contém os registros de 2026. Inclui importados sem data no ranking anual.
+  // A base operacional usa o ano corrente. Importados históricos sem data seguem a regra de conciliação.
   const pa=D.pedidos.filter(p=>pedidoNoAno(p));
   const pvA={},cvA={},fvA={};
   pa.forEach(p=>{
@@ -881,7 +881,7 @@ ${metaVendMes>0?`<div class="meta-wrap" style="margin-bottom:10px;border-left:3p
     <div class="stat"><div class="si sig"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="sl">Faturamento no Ano — ${ANO_AT}</div><div class="sv">${fmt(_pa.fat)}</div><div class="st up">Pela data de faturamento; legado usa competência</div></div>
     <!-- 2. Média Mensal -->
     <div class="stat"><div class="si sib"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></div><div class="sl">Média Mensal de Vendas</div><div class="sv">${fmt(fatTotal/_nM)}</div><div class="st neu">Vendas válidas ÷ ${_nM} meses</div></div>
-    <!-- 3. Comissão Total 2026 -->
+    <!-- Comissão total do ano corrente -->
     <div class="stat"><div class="si sigo"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><div class="sl">Comissão Total ${ANO_AT}</div><div class="sv" style="font-size:17px">${fmt(_pa.com)}</div><div class="st up">Recebida lançada: ${fmt(_comPagaAno)}</div></div>
     <!-- 4. Faturamento do Mês -->
     <div class="stat"><div class="si sigo"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="sl">Faturamento do Mês — ${MESF[MES_AT]}</div><div class="sv">${fmt(fatM)}</div><div class="st up">Pela data de faturamento</div></div>
@@ -955,7 +955,7 @@ ${metaVendMes>0?`<div class="meta-wrap" style="margin-bottom:10px;border-left:3p
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px">
     <!-- TOP PRODUTOS -->
     <div class="card">
-      <div class="card-header"><b>Top Produtos em quantidade — 2026</b></div>
+      <div class="card-header"><b>Top Produtos em quantidade — ${ANO_AT}</b></div>
       <div style="padding:10px 14px">
         ${topP.map(([id,q])=>{const p=gP(+id);return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.nome}</div><div style="background:var(--bg3);border-radius:2px;overflow:hidden;height:4px;margin-top:3px"><div style="height:100%;background:var(--gold);width:${(q/mxP*100).toFixed(1)}%"></div></div></div><div style="font-size:11px;color:var(--cream3);flex-shrink:0">${gP(+id).un==='kg'?fmtKg(q):q.toLocaleString('pt-BR',{maximumFractionDigits:3})+' '+(gP(+id).un||'un')}</div></div>`;}).join('')||'<p style="color:var(--cream4);font-size:12px">Sem dados</p>'}
       </div>
@@ -1244,7 +1244,7 @@ async function importarPedidosPlanilha(){
       var isFM=isFastMalhas(forn.id);
       var pid='IMP-'+String(i+1).padStart(4,'0');
       var item={pid:0,qty:parseFloat(r.qty)||1,pu:parseFloat(r.pu)||r.valor,mk:0,kg:isFM?(parseFloat(r.qty)||0):0};
-      var ped={id:pid,cid:cli.id,fid:forn.id,data:r.data||'2026-01-01',itens:[item],status:isFM&&!r.mes_com?'em_producao':r.status||'faturado',confirmado:r.mes_com?true:false,cpct:parseFloat(r.pct)||1,obs:r.num?'Nº '+r.num+(r.prod?' — '+r.prod:''):(r.prod||'Importado'),trib:true,mes_com:r.mes_com||''};
+      var ped={id:pid,cid:cli.id,fid:forn.id,data:r.data||null,itens:[item],status:isFM&&!r.mes_com?'em_producao':r.status||'faturado',confirmado:r.mes_com?true:false,cpct:parseFloat(r.pct)||1,obs:r.num?'Nº '+r.num+(r.prod?' — '+r.prod:''):(r.prod||'Importado'),trib:true,mes_com:r.mes_com||''};
       var pResp=await fetch(SB_URL+'/rest/v1/pedidos',{method:'POST',headers:Object.assign({},SB_H,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(ped)});
       if(pResp.ok){ok_count++;if(!D.pedidos.find(function(p){return p.id===pid;}))D.pedidos.push(ped);}
       else{err_count++;var pe=await pResp.text();console.error('Pedido '+pid+' erro:',pe);}
@@ -3035,7 +3035,7 @@ restoreSession().catch(function(e){console.error('Falha ao restaurar sessão',e)
 
 </script>
 <script src="./crm-planejamento.js?v=2026-08-26-crm-independente-1"></script>
-<script src="./finance-v3.js?v=2026-12-11-financeiro-2027-6"></script>\n<script src="./finance-ui-v4.js?v=2026-12-14-despesas-fluxo-comissao-3"></script>\n<script src="./pendencias-ui-v2.js?v=2026-12-14-pendencias-2027-2"></script>
+<script src="./finance-v3.js?v=2026-12-11-financeiro-2027-6"></script>\n<script src="./finance-ui-v4.js?v=2026-12-22-despesas-fluxo-comissao-4"></script>\n<script src="./pendencias-ui-v2.js?v=2026-12-14-pendencias-2027-2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous" onerror="console.warn('Leitor XLSX indisponível')"></script>
 </body>
 </html>
